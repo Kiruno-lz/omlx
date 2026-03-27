@@ -1300,6 +1300,16 @@ async def _run_with_disconnect_guard(
     return task.result()
 
 
+@app.get("/", response_class=HTMLResponse)
+async def root_redirect(request: FastAPIRequest):
+    """Redirect root path to admin dashboard or login page."""
+    from .admin.auth import verify_session
+
+    if verify_session(request):
+        return RedirectResponse(url="/admin/dashboard", status_code=302)
+    return RedirectResponse(url="/admin", status_code=302)
+
+
 @app.get("/health")
 async def health():
     """Health check endpoint."""
